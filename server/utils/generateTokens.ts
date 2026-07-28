@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken'
 import { UserDocument } from '../model/User'
 
 const config = useRuntimeConfig()
+
 export function generateAccessToken(user: UserDocument) {
   return jwt.sign(
     {

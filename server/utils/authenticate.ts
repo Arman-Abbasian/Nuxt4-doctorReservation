@@ -1,4 +1,3 @@
-// server/utils/auth/authenticate.ts
 import { getCookie } from 'h3'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
@@ -18,7 +17,7 @@ export async function authenticateMiddleware(event: any) {
   let decoded: any
 
   try {
-    decoded = jwt.verify(token, config.jwtSecret as string)
+    decoded = jwt.verify(token, config.jWTSecret as string)
   } catch {
     return {
       ok: false as const,

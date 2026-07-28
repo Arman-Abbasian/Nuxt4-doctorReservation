@@ -1,14 +1,22 @@
 <script setup lang="tsx">
-//API
+import { useDoctorProfileQuery } from '~/composables/api/doctor/queries/useDoctorProfileQuery'
+
+//API-SSR
 const { data: initialDoctorProfile, error } = await useFetch<ApiResponse<any>>(
   '/api/doctor/profile',
   {
     key: 'doctor-profile',
   },
 )
-console.log(initialDoctorProfile.value, error.value)
+
+//API-CSR
+const {
+  data: doctorProfile,
+  isFetching: doctorProfileLoading,
+  error: doctorProfileError,
+} = useDoctorProfileQuery(initialDoctorProfile.value)
 </script>
 
 <template>
-  <div>ssfsd</div>
+  <div>{{ initialDoctorProfile?.data }}</div>
 </template>

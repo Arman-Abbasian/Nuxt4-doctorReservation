@@ -1,4 +1,4 @@
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   const url = getRequestURL(event)
   if (
     url.pathname.startsWith('/api/admin') ||
@@ -6,6 +6,10 @@ export default defineEventHandler((event) => {
     url.pathname.startsWith('/api/doctor') ||
     url.pathname.startsWith('/api/comment')
   ) {
-    authenticateMiddleware(event)
+    const result = await authenticateMiddleware(event)
+
+    if (!result.ok) {
+      return result.response // <-- اینجا واقعاً متوقف میشه
+    }
   }
 })

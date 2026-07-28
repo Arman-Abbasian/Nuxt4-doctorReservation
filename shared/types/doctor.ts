@@ -31,3 +31,12 @@ export interface DoctorAdminType {
   doctorInfo: DoctorInfo
   isProfileCompleted: boolean
 }
+
+export interface DoctorType {
+  _id: string
+  mobile: string
+  firstName: string
+  lastName: string
+  doctorInfo: DoctorInfo
+  isProfileCompleted: boolean
+}
