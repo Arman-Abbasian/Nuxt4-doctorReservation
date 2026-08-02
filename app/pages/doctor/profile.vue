@@ -18,5 +18,6 @@ const {
 </script>
 
 <template>
-  <div>{{ initialDoctorProfile?.data }}</div>
+  <div>نام :{{ initialDoctorProfile?.data?.firstName }}</div>
+  <div>نام خانوادگی :{{ initialDoctorProfile?.data?.lastName }}</div>
 </template>
