@@ -1,13 +1,13 @@
 import { Specialty } from '~~/server/model/Specialty'
 import { User } from '~~/server/model/User'
-import { upsertSpecialtySchema } from '~~/server/validator/adminValidator'
 import { successResponse, errorResponse } from '~~/server/utils/response'
+import { updateDoctorProfileSchema } from '~~/server/validator/doctorValidator'
 
 export default defineEventHandler(async (event) => {
   try {
     const { body: updates } = await validateMiddleware(
       event,
-      upsertSpecialtySchema,
+      updateDoctorProfileSchema,
     )
     const userId = event.context.user?.userId
 
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     }
 
     if (updates.specialty) {
-      const exists = await Specialty.exists({ _id: updates.specialty })
+      const exists = await Specialty.exists({ _id: updates.specialtyId })
 
       if (!exists) {
         return errorResponse(event, 400, 'تخصص انتخاب‌شده معتبر نیست')

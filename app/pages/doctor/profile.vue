@@ -1,5 +1,9 @@
 <script setup lang="tsx">
 import { useDoctorProfileQuery } from '~/composables/api/doctor/queries/useDoctorProfileQuery'
+import { toTypedSchema } from '@vee-validate/zod'
+import z from 'zod'
+import mongoose from 'mongoose'
+import { useEditDoctorProfile } from '~/composables/api/doctor/mutations/useEditDoctorProfile'
 
 //API-SSR
 const { data: initialDoctorProfile, error } = await useFetch<ApiResponse<any>>(
@@ -15,9 +19,110 @@ const {
   isFetching: doctorProfileLoading,
   error: doctorProfileError,
 } = useDoctorProfileQuery(initialDoctorProfile.value)
+
+const EditDoctorProfile = useEditDoctorProfile()
+
+console.log(doctorProfile.value?.data)
+
+//schema
+const schema = toTypedSchema(
+  z.object({
+    firstName: z
+      .string()
+      .min(2, 'نام باید حداقل ۲ کاراکتر باشد')
+      .max(50, 'نام باید حداکثر 50 کاراکتر باشد')
+      .optional(),
+    lastName: z
+      .string()
+      .min(2, 'نام خانوادگی باید حداقل ۲ کاراکتر باشد')
+      .max(50, 'نام خانوادگی باید حداکثر 50 کاراکتر باشد')
+      .optional(),
+    specialty: z
+      .string()
+      .refine((val) => mongoose.Types.ObjectId.isValid(val), {
+        message: 'تخصص معتبر نمی‌باشد',
+      })
+      .optional(),
+    visitPrice: z
+      .number()
+      .positive('قیمت ویزیت باید یک عدد مثبت باشد')
+      .optional(),
+    bio: z
+      .string()
+      .max(1000, 'توضیحات پزشک نمی‌تواند بیش از ۱۰۰۰ کاراکتر باشد')
+      .optional(),
+  }),
+)
+
+//hooks
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: schema,
+})
+const { value: firstName, errorMessage: firstNameErrorMessage } =
+  useField<string>('firstName')
+
+const { value: lastName, errorMessage: lastNameErrorMessage } =
+  useField<string>('lastName')
+
+const { value: bio, errorMessage: bioErrorMessage } = useField<string>('bio')
+
+const onSubmit = handleSubmit(async (values) => {
+  try {
+    await EditDoctorProfile.mutateAsync(values)
+    resetForm()
+  } catch (error) {
+    console.log(error)
+  }
+})
 </script>
 
 <template>
-  <div>نام :{{ initialDoctorProfile?.data?.firstName }}</div>
-  <div>نام خانوادگی :{{ initialDoctorProfile?.data?.lastName }}</div>
+  <form @submit.prevent="onSubmit" class="flex flex-col gap-4 w-full">
+    <div class="max-w-md flex flex-col gap-6">
+      <InputComp
+        v-model="firstName"
+        label="نام فارسی"
+        placeholder="قلب و عروق"
+        :error="firstNameErrorMessage"
+      >
+        <Icon name="lucide:letter-text" size="24px" />
+      </InputComp>
+      <InputComp
+        v-model="lastName"
+        label="نام انگلیسی"
+        placeholder="Cardiologist"
+        :error="lastNameErrorMessage"
+        dir="ltr"
+      >
+        <Icon name="lucide:letter-text" size="24px" />
+      </InputComp>
+
+      <InputComp
+        v-model="visitPrice"
+        type="number"
+        label="نام انگلیسی"
+        placeholder="Cardiologist"
+        :error="visitPriceErrorMessage"
+        dir="ltr"
+      >
+        <Icon name="lucide:letter-text" size="24px" />
+      </InputComp>
+
+      <InputComp
+        v-model="bio"
+        label="اسلاگ"
+        placeholder="Cardiologist-specialty"
+        :error="bioErrorMessage"
+        dir="ltr"
+      >
+        <Icon name="lucide:letter-text" size="24px" />
+      </InputComp>
+
+      <ButtonComp
+        @click="onSubmit"
+        :loading="EditDoctorProfile.isPending.value"
+        :disabled="EditDoctorProfile.isPending.value"
+      />
+    </div>
+  </form>
 </template>

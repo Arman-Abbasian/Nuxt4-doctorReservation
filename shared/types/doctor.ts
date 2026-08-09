@@ -40,3 +40,11 @@ export interface DoctorType {
   doctorInfo: DoctorInfo
   isProfileCompleted: boolean
 }
+
+export interface EditDoctorProfileType {
+  firstName: string
+  lastName: string
+  bio: string
+  viseitPrice: number
+  specialty: string
+}
