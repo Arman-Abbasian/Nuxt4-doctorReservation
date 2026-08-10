@@ -2,16 +2,16 @@
 import { useDoctorProfileQuery } from '~/composables/api/doctor/queries/useDoctorProfileQuery'
 import { toTypedSchema } from '@vee-validate/zod'
 import z from 'zod'
-import mongoose from 'mongoose'
 import { useEditDoctorProfile } from '~/composables/api/doctor/mutations/useEditDoctorProfile'
+import { objectIdRegex } from '../../constants/regex'
+import type { GetDoctorProfileType } from '~~/shared/types/doctor'
 
 //API-SSR
-const { data: initialDoctorProfile, error } = await useFetch<ApiResponse<any>>(
-  '/api/doctor/profile',
-  {
-    key: 'doctor-profile',
-  },
-)
+const { data: initialDoctorProfile, error } = await useFetch<
+  ApiResponse<GetDoctorProfileType>
+>('/api/doctor/profile', {
+  key: 'doctor-profile',
+})
 
 //API-CSR
 const {
@@ -39,7 +39,7 @@ const schema = toTypedSchema(
       .optional(),
     specialty: z
       .string()
-      .refine((val) => mongoose.Types.ObjectId.isValid(val), {
+      .refine((val) => objectIdRegex.test(val), {
         message: 'تخصص معتبر نمی‌باشد',
       })
       .optional(),
@@ -66,6 +66,12 @@ const { value: lastName, errorMessage: lastNameErrorMessage } =
 
 const { value: bio, errorMessage: bioErrorMessage } = useField<string>('bio')
 
+const { value: visitPrice, errorMessage: visitPriceErrorMessage } =
+  useField<number>('visitPrice')
+
+const { value: specialty, errorMessage: specialtyErrorMessage } =
+  useField<string>('visitPrice')
+
 const onSubmit = handleSubmit(async (values) => {
   try {
     await EditDoctorProfile.mutateAsync(values)
@@ -89,29 +95,28 @@ const onSubmit = handleSubmit(async (values) => {
       </InputComp>
       <InputComp
         v-model="lastName"
-        label="نام انگلیسی"
+        label="نام خانوادگی"
         placeholder="Cardiologist"
         :error="lastNameErrorMessage"
-        dir="ltr"
       >
         <Icon name="lucide:letter-text" size="24px" />
       </InputComp>
 
-      <InputComp
+      <!-- <InputComp
         v-model="visitPrice"
         type="number"
-        label="نام انگلیسی"
+        label="مبلغ ویزیت"
         placeholder="Cardiologist"
         :error="visitPriceErrorMessage"
         dir="ltr"
       >
         <Icon name="lucide:letter-text" size="24px" />
-      </InputComp>
+      </InputComp> -->
 
       <InputComp
         v-model="bio"
-        label="اسلاگ"
-        placeholder="Cardiologist-specialty"
+        label="بیوگرافی"
+        placeholder="اینجانب با 20 سال تخصص ..."
         :error="bioErrorMessage"
         dir="ltr"
       >
