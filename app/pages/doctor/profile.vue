@@ -43,8 +43,8 @@ const schema = toTypedSchema(
         message: 'تخصص معتبر نمی‌باشد',
       })
       .optional(),
-    visitPrice: z
-      .number()
+    visitPrice: z.coerce
+      .number('مبلغ ویزیت باید عدد باشد')
       .positive('قیمت ویزیت باید یک عدد مثبت باشد')
       .optional(),
     bio: z
@@ -67,10 +67,10 @@ const { value: lastName, errorMessage: lastNameErrorMessage } =
 const { value: bio, errorMessage: bioErrorMessage } = useField<string>('bio')
 
 const { value: visitPrice, errorMessage: visitPriceErrorMessage } =
-  useField<number>('visitPrice')
+  useField<string>('visitPrice')
 
 const { value: specialty, errorMessage: specialtyErrorMessage } =
-  useField<string>('visitPrice')
+  useField<string>('specialty')
 
 const onSubmit = handleSubmit(async (values) => {
   try {
@@ -83,8 +83,12 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <form @submit.prevent="onSubmit" class="flex flex-col gap-4 w-full">
+  <form class="flex flex-col gap-4 w-full">
     <div class="max-w-md flex flex-col gap-6">
+      <TitleText :text="doctorProfile?.data?.mobile" title="شماره موبایل" />
+      <TitleText :text="doctorProfile?.data?.mobile" title="چند روزه ای " />
+      <TitleText :text="doctorProfile?.data?.mobile" title="آخرین تغییرات" />
+      <TitleText :text="doctorProfile?.data?.mobile" title="تکمیل پروفایل" />
       <InputComp
         v-model="firstName"
         label="نام فارسی"
@@ -102,7 +106,7 @@ const onSubmit = handleSubmit(async (values) => {
         <Icon name="lucide:letter-text" size="24px" />
       </InputComp>
 
-      <!-- <InputComp
+      <InputComp
         v-model="visitPrice"
         type="number"
         label="مبلغ ویزیت"
@@ -111,7 +115,7 @@ const onSubmit = handleSubmit(async (values) => {
         dir="ltr"
       >
         <Icon name="lucide:letter-text" size="24px" />
-      </InputComp> -->
+      </InputComp>
 
       <InputComp
         v-model="bio"

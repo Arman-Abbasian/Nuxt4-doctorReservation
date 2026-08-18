@@ -54,9 +54,9 @@ export interface GetDoctorProfileType {
   doctorInfo: { bio: string; visitPrice: number; specialty: AddSpecialtyType }
 }
 export interface EditDoctorProfileType {
-  firstName: string
-  lastName: string
-  bio: string
-  viseitPrice: number
-  specialty: string
+  firstName?: string
+  lastName?: string
+  bio?: string
+  visitPrice?: number
+  specialty?: string
 }

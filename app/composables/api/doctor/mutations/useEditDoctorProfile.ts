@@ -10,12 +10,12 @@ export const useEditDoctorProfile = () => {
       firstName,
       lastName,
       bio,
-      viseitPrice,
+      visitPrice,
       specialty,
     }: EditDoctorProfileType) => {
       return $fetch<ApiResponse<null>>(`/api/doctor/profile`, {
         method: 'post',
-        body: { firstName, lastName, bio, viseitPrice, specialty },
+        body: { firstName, lastName, bio, visitPrice, specialty },
       })
     },
 
