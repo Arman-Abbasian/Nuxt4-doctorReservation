@@ -3,7 +3,8 @@ import { User } from '~~/server/model/User'
 import { SendOtpData } from '~~/shared/types/auth'
 
 export default defineEventHandler(async (event) => {
-  await guestMiddleware(event)
+  const guest = await guestMiddleware(event)
+  if (!guest.ok) return guest.response
 
   const { body } = await validateMiddleware(event, sendOtpSchema)
   const { mobile } = body

@@ -3,6 +3,10 @@ export interface AddSpecialtyType {
   englishName: string
   slug: string
 }
+export interface GetSpecialtyType {
+  persianName: string
+  _id: string
+}
 
 export interface SpecialtyAdminType {
   _id: string

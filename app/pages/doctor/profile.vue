@@ -80,19 +80,58 @@ const onSubmit = handleSubmit(async (values) => {
     console.log(error)
   }
 })
+
+watch(
+  () => doctorProfile.value?.data,
+  (data) => {
+    if (!data) return
+    resetForm({
+      values: {
+        firstName: data.firstName ?? '',
+        lastName: data.lastName ?? '',
+        specialty: data.doctorInfo.specialty ?? '',
+        visitPrice: data.doctorInfo.visitPrice ?? '',
+        bio: data.doctorInfo.bio ?? '',
+      },
+    })
+  },
+  { immediate: true },
+)
+
+const diffDays = computed(() => {
+  const createdAt = doctorProfile.value?.data?.createdAt
+  if (!createdAt) return null
+
+  const past = new Date(createdAt)
+  const now = new Date()
+
+  const diffMs: number = now.getTime() - past.getTime()
+  return Math.floor(diffMs / (1000 * 60 * 60 * 24))
+})
+
+const lastUpdateShamsi = computed(() => {
+  const updatedAt = doctorProfile?.value?.data?.updatedAt
+  if (!updatedAt) return '—'
+
+  return new Intl.DateTimeFormat('fa-IR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Tehran',
+  }).format(new Date(updatedAt))
+})
 </script>
 
 <template>
   <form class="flex flex-col gap-4 w-full">
     <div class="max-w-md flex flex-col gap-6">
       <TitleText :text="doctorProfile?.data?.mobile" title="شماره موبایل" />
-      <TitleText :text="doctorProfile?.data?.mobile" title="چند روزه ای " />
-      <TitleText :text="doctorProfile?.data?.mobile" title="آخرین تغییرات" />
-      <TitleText :text="doctorProfile?.data?.mobile" title="تکمیل پروفایل" />
+      <TitleText :text="diffDays?.toString()" title="چند روزه ای " />
+      <TitleText :text="lastUpdateShamsi" title="آخرین تغییرات" />
+
       <InputComp
         v-model="firstName"
         label="نام فارسی"
-        placeholder="قلب و عروق"
         :error="firstNameErrorMessage"
       >
         <Icon name="lucide:letter-text" size="24px" />
@@ -100,7 +139,6 @@ const onSubmit = handleSubmit(async (values) => {
       <InputComp
         v-model="lastName"
         label="نام خانوادگی"
-        placeholder="Cardiologist"
         :error="lastNameErrorMessage"
       >
         <Icon name="lucide:letter-text" size="24px" />
@@ -110,7 +148,6 @@ const onSubmit = handleSubmit(async (values) => {
         v-model="visitPrice"
         type="number"
         label="مبلغ ویزیت"
-        placeholder="Cardiologist"
         :error="visitPriceErrorMessage"
         dir="ltr"
       >
@@ -120,7 +157,6 @@ const onSubmit = handleSubmit(async (values) => {
       <InputComp
         v-model="bio"
         label="بیوگرافی"
-        placeholder="اینجانب با 20 سال تخصص ..."
         :error="bioErrorMessage"
         dir="ltr"
       >

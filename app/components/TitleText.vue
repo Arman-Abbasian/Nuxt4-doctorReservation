@@ -7,7 +7,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <div class="flex flex-col gap-1 w-full">
+  <div class="flex gap-3 w-full">
     <p class="font-bold">{{ title }}:</p>
     <p>{{ text }}</p>
   </div>

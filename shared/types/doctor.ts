@@ -1,4 +1,4 @@
-import type { AddSpecialtyType } from './specialty'
+import type { AddSpecialtyType, GetSpecialtyType } from './specialty'
 
 export type WeekDay =
   | 'saturday'
@@ -51,7 +51,7 @@ export interface GetDoctorProfileType {
   role: string
   mobile: string
   isProfileCompleted: boolean
-  doctorInfo: { bio: string; visitPrice: number; specialty: AddSpecialtyType }
+  doctorInfo: { bio: string; visitPrice: number; specialty: GetSpecialtyType }
 }
 export interface EditDoctorProfileType {
   firstName?: string

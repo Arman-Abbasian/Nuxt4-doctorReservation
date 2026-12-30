@@ -2,7 +2,8 @@ import { User } from '~~/server/model/User'
 import { verifyOtpSchema } from '~~/server/validator/authValidator'
 
 export default defineEventHandler(async (event) => {
-  await guestMiddleware(event)
+  const guest = await guestMiddleware(event)
+  if (!guest.ok) return guest.response
 
   const { body } = await validateMiddleware(event, verifyOtpSchema)
   const { mobile, otp } = body

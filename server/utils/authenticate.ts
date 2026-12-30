@@ -2,6 +2,7 @@ import { getCookie } from 'h3'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 import { errorResponse } from './response'
+import { User } from '../model/User'
 
 export async function authenticateMiddleware(event: any) {
   const config = useRuntimeConfig()
@@ -32,9 +33,25 @@ export async function authenticateMiddleware(event: any) {
     }
   }
 
+  const user = await User.findById(decoded.userId).select('role isActive').lean()
+
+  if (!user) {
+    return {
+      ok: false as const,
+      response: errorResponse(event, 401, 'کاربر یافت نشد'),
+    }
+  }
+
+  if (!user.isActive) {
+    return {
+      ok: false as const,
+      response: errorResponse(event, 403, 'حساب کاربری شما غیرفعال است'),
+    }
+  }
+
   event.context.user = {
     userId: decoded.userId,
-    role: decoded.role,
+    role: user.role,
   }
 
   return {
