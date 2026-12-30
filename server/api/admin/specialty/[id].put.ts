@@ -3,13 +3,13 @@ import { upsertSpecialtySchema } from '~~/server/validator/adminValidator'
 import { objectIdSchema } from '~~/server/validator/generalValidator'
 
 export default defineEventHandler(async (event) => {
-  const {
-    params: { id },
-  } = await validateMiddleware(event, objectIdSchema)
+  const validatedId = await validateMiddleware(event, objectIdSchema)
+  if (!validatedId.ok) return validatedId.response
+  const { id } = validatedId.data.params
 
-  const {
-    body: { englishName, persianName, slug },
-  } = await validateMiddleware(event, upsertSpecialtySchema)
+  const validatedBody = await validateMiddleware(event, upsertSpecialtySchema)
+  if (!validatedBody.ok) return validatedBody.response
+  const { englishName, persianName, slug } = validatedBody.data.body
 
   try {
     const updated = await Specialty.findByIdAndUpdate(

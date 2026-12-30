@@ -6,8 +6,9 @@ export default defineEventHandler(async (event) => {
   const guest = await guestMiddleware(event)
   if (!guest.ok) return guest.response
 
-  const { body } = await validateMiddleware(event, sendOtpSchema)
-  const { mobile } = body
+  const validated = await validateMiddleware(event, sendOtpSchema)
+  if (!validated.ok) return validated.response
+  const { mobile } = validated.data.body
 
   try {
     let user = await User.findOne({ mobile })

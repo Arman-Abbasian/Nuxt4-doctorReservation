@@ -1,18 +1,26 @@
-import { readBody, getQuery, getRouterParams, createError } from 'h3'
-import type { ZodType } from 'zod'
+import { readBody, getQuery, getRouterParams } from 'h3'
+import type { ZodType, output } from 'zod'
+import { errorResponse } from './response'
 
-export async function validateMiddleware(event: any, schema: ZodType<any>) {
+export async function validateMiddleware<T extends ZodType<any>>(
+  event: any,
+  schema: T,
+) {
   try {
     const method = event.method?.toUpperCase()
     const hasBody = method && !['GET', 'HEAD'].includes(method)
 
-    const data = {
+    const input = {
       params: getRouterParams(event),
       query: getQuery(event),
       body: hasBody ? await readBody(event) : undefined,
     }
 
-    return schema.parse(data)
+    const parsed = schema.parse(input) as output<T>
+    return {
+      ok: true as const,
+      data: parsed,
+    }
   } catch (error: any) {
     const zodErrors = error?.issues || error?.errors
 
@@ -22,16 +30,15 @@ export async function validateMiddleware(event: any, schema: ZodType<any>) {
         message: err.message,
       }))
 
-      throw createError({
-        statusCode: 400,
-        statusMessage: 'خطای اعتبارسنجی',
-        data: formatted,
-      })
+      return {
+        ok: false as const,
+        response: errorResponse(event, 400, 'خطای اعتبارسنجی', formatted),
+      }
     }
 
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'خطای سرور',
-    })
+    return {
+      ok: false as const,
+      response: errorResponse(event, 500, 'خطای سرور', error?.message ?? null),
+    }
   }
 }

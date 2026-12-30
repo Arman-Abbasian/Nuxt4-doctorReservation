@@ -4,10 +4,9 @@ import { successResponse, errorResponse } from '~~/server/utils/response'
 import { updateDoctorProfileSchema } from '~~/server/validator/doctorValidator'
 
 export default defineEventHandler(async (event) => {
-  const { body: updates } = await validateMiddleware(
-    event,
-    updateDoctorProfileSchema,
-  )
+  const validated = await validateMiddleware(event, updateDoctorProfileSchema)
+  if (!validated.ok) return validated.response
+  const updates = validated.data.body
 
   try {
     const userId = event.context.user?.userId

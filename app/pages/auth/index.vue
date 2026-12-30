@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePageMeta({
   ssr: false,
+  middleware: 'guest',
 })
 
 import { useSendOtp } from '~/composables/api/auth/mutations/useSendOtp.js'

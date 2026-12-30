@@ -2,10 +2,11 @@ import { Specialty } from '~~/server/model/Specialty'
 import { upsertSpecialtySchema } from '~~/server/validator/adminValidator'
 
 export default defineEventHandler(async (event) => {
+  const validated = await validateMiddleware(event, upsertSpecialtySchema)
+  if (!validated.ok) return validated.response
+  const { slug, persianName, englishName } = validated.data.body
+
   try {
-    const {
-      body: { slug, persianName, englishName },
-    } = await validateMiddleware(event, upsertSpecialtySchema)
 
     const query = {
       $or: [{ slug }, { persianName }, { englishName }],

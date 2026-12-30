@@ -3,7 +3,8 @@ import { deactivateItem } from '~~/server/utils/deactivateItem'
 import { objectIdSchema } from '~~/server/validator/generalValidator'
 
 export default defineEventHandler(async (event) => {
-  await validateMiddleware(event, objectIdSchema)
+  const validated = await validateMiddleware(event, objectIdSchema)
+  if (!validated.ok) return validated.response
 
   return deactivateItem(event, User, 'پزشک')
 })

@@ -5,14 +5,19 @@ export default defineEventHandler(async (event) => {
   const guest = await guestMiddleware(event)
   if (!guest.ok) return guest.response
 
-  const { body } = await validateMiddleware(event, verifyOtpSchema)
-  const { mobile, otp } = body
+  const validated = await validateMiddleware(event, verifyOtpSchema)
+  if (!validated.ok) return validated.response
+  const { mobile, otp } = validated.data.body
 
   try {
     const user = await User.findOne({ mobile })
 
     if (!user) {
       return errorResponse(event, 404, 'کاربر یافت نشد')
+    }
+
+    if (!user.isActive) {
+      return errorResponse(event, 403, 'حساب کاربری شما غیرفعال است')
     }
 
     if (!user.otp || !user.otpExpireAt) {
@@ -40,6 +45,7 @@ export default defineEventHandler(async (event) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
+      path: '/',
       maxAge: 60 * 60,
     })
 
@@ -47,6 +53,7 @@ export default defineEventHandler(async (event) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60,
     })
 

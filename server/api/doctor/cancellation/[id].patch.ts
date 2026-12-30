@@ -3,9 +3,9 @@ import { successResponse, errorResponse } from '~~/server/utils/response'
 import { objectIdSchema } from '~~/server/validator/generalValidator'
 
 export default defineEventHandler(async (event) => {
-  const {
-    params: { id: reservationId },
-  } = await validateMiddleware(event, objectIdSchema)
+  const validated = await validateMiddleware(event, objectIdSchema)
+  if (!validated.ok) return validated.response
+  const reservationId = validated.data.params.id
 
   try {
     const doctorId = event.context.user?.userId

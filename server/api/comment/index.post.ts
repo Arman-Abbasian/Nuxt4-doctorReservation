@@ -11,9 +11,9 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 
 export default defineEventHandler(async (event) => {
-  const {
-    body: { doctorId, reservationId, rating, comment },
-  } = await validateMiddleware(event, addCommentSchema)
+  const validated = await validateMiddleware(event, addCommentSchema)
+  if (!validated.ok) return validated.response
+  const { doctorId, reservationId, rating, comment } = validated.data.body
 
   try {
     const user = event.context.user

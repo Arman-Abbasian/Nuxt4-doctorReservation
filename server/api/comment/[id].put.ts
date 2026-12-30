@@ -7,13 +7,16 @@ export default defineEventHandler(async (event) => {
   const auth = authorizeMiddleware(event, 'admin')
   if (!auth.ok) return auth.response
 
-  const {
-    params: { id },
-  } = await validateMiddleware(event, objectIdSchema)
+  const validatedId = await validateMiddleware(event, objectIdSchema)
+  if (!validatedId.ok) return validatedId.response
+  const { id } = validatedId.data.params
 
-  const {
-    body: { status },
-  } = await validateMiddleware(event, changeCommentStatusSchema)
+  const validatedBody = await validateMiddleware(
+    event,
+    changeCommentStatusSchema,
+  )
+  if (!validatedBody.ok) return validatedBody.response
+  const { status } = validatedBody.data.body
 
   try {
     const updatedComment = await Comment.findByIdAndUpdate(
