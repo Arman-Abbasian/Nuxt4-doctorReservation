@@ -5,6 +5,8 @@ import {
   useSendOtp,
   useVerifyOtp,
 } from '~/composables/api/auth/mutations/useSendOtp'
+import type { AuthUser } from '~~/shared/types/auth'
+import type { ApiResponse } from '~~/shared/types/types'
 
 //refs
 const otpValue = ref('')
@@ -48,9 +50,17 @@ const backToMobileHandler = () => {
 
 const handleOnComplete = (value: string) => {
   VerifyOtpMutate(
-    { mobile: props.mobile, otp: props.otp },
+    { mobile: props.mobile, otp: value },
     {
-      onSuccess(response) {
+      async onSuccess() {
+        const res = await $fetch<ApiResponse<AuthUser>>('/api/auth/me').catch(
+          () => null,
+        )
+        if (res?.isSuccess && res.data) {
+          useState<AuthUser | null>('auth-user').value = res.data
+          if (res.data.role === 'admin') return navigateTo('/admin')
+          if (res.data.role === 'doctor') return navigateTo('/doctor')
+        }
         navigateTo('/')
       },
     },

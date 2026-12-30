@@ -38,7 +38,7 @@ const editHandler = (id: string) => {
 
 <template>
   <div class="p-6">
-    <h1 class="text-2xl font-bold mb-6">لیست پزشکان</h1>
+    <h1 class="text-2xl font-bold mb-6">لیست تخصص‌ها</h1>
 
     <div v-if="toggleSpecialtyActivation.isPending.value" class="animate-pulse">
       در حال بارگذاری...

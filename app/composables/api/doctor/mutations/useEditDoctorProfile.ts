@@ -14,7 +14,7 @@ export const useEditDoctorProfile = () => {
       specialty,
     }: EditDoctorProfileType) => {
       return $fetch<ApiResponse<null>>(`/api/doctor/profile`, {
-        method: 'post',
+        method: 'PATCH',
         body: { firstName, lastName, bio, visitPrice, specialty },
       })
     },

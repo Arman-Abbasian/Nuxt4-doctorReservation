@@ -1,4 +1,4 @@
-<script setup lang="tsx">
+<script setup lang="ts">
 import { useDoctorProfileQuery } from '~/composables/api/doctor/queries/useDoctorProfileQuery'
 import { toTypedSchema } from '@vee-validate/zod'
 import z from 'zod'
@@ -89,9 +89,9 @@ watch(
       values: {
         firstName: data.firstName ?? '',
         lastName: data.lastName ?? '',
-        specialty: data.doctorInfo.specialty ?? '',
-        visitPrice: data.doctorInfo.visitPrice ?? '',
-        bio: data.doctorInfo.bio ?? '',
+        specialty: data.doctorInfo?.specialty?._id ?? '',
+        visitPrice: data.doctorInfo?.visitPrice ?? '',
+        bio: data.doctorInfo?.bio ?? '',
       },
     })
   },
