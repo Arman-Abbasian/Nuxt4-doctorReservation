@@ -4,11 +4,12 @@ import { successResponse, errorResponse } from '~~/server/utils/response'
 import { updateDoctorProfileSchema } from '~~/server/validator/doctorValidator'
 
 export default defineEventHandler(async (event) => {
+  const { body: updates } = await validateMiddleware(
+    event,
+    updateDoctorProfileSchema,
+  )
+
   try {
-    const { body: updates } = await validateMiddleware(
-      event,
-      updateDoctorProfileSchema,
-    )
     const userId = event.context.user?.userId
 
     const doctor = await User.findById(userId)
@@ -18,7 +19,7 @@ export default defineEventHandler(async (event) => {
     }
 
     if (updates.specialty) {
-      const exists = await Specialty.exists({ _id: updates.specialtyId })
+      const exists = await Specialty.exists({ _id: updates.specialty })
 
       if (!exists) {
         return errorResponse(event, 400, 'تخصص انتخاب‌شده معتبر نیست')
@@ -34,9 +35,13 @@ export default defineEventHandler(async (event) => {
       }
     })
 
+    if (!doctor.doctorInfo) {
+      doctor.doctorInfo = {}
+    }
+
     doctorInfoFields.forEach((field) => {
-      if (updates[field] !== undefined && doctor.doctorInfo) {
-        doctor.doctorInfo[field] = updates[field]
+      if (updates[field] !== undefined) {
+        doctor.doctorInfo![field] = updates[field]
       }
     })
 

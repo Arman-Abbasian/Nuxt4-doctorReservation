@@ -3,17 +3,15 @@ import { successResponse, errorResponse } from '~~/server/utils/response'
 import { objectIdSchema } from '~~/server/validator/generalValidator'
 
 export default defineEventHandler(async (event) => {
+  const {
+    params: { id: reservationId },
+  } = await validateMiddleware(event, objectIdSchema)
+
   try {
-    await validateMiddleware(event, objectIdSchema)
     const doctorId = event.context.user?.userId
-    const reservationId = event.context.params?.id
 
     if (!doctorId) {
       return errorResponse(event, 401, 'کاربر احراز هویت نشده است', null)
-    }
-
-    if (!reservationId) {
-      return errorResponse(event, 400, 'شناسه رزرو ارسال نشده است', null)
     }
 
     const reservation = await Reservation.findOne({

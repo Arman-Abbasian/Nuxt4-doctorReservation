@@ -3,10 +3,13 @@ import type { ZodType } from 'zod'
 
 export async function validateMiddleware(event: any, schema: ZodType<any>) {
   try {
+    const method = event.method?.toUpperCase()
+    const hasBody = method && !['GET', 'HEAD'].includes(method)
+
     const data = {
       params: getRouterParams(event),
       query: getQuery(event),
-      body: await readBody(event),
+      body: hasBody ? await readBody(event) : undefined,
     }
 
     return schema.parse(data)

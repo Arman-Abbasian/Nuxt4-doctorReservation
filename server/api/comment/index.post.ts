@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
 import { addCommentSchema } from '~~/server/validator/commentValidator'
-import { Reservation, ReservationDocument } from '~~/server/model/Reservation'
+import { Reservation } from '~~/server/model/Reservation'
 import { Comment } from '~~/server/model/Comment'
 import mongoose from 'mongoose'
 
@@ -11,12 +11,13 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 
 export default defineEventHandler(async (event) => {
+  const {
+    body: { doctorId, reservationId, rating, comment },
+  } = await validateMiddleware(event, addCommentSchema)
+
   try {
     const user = event.context.user
     const userId = user?.userId
-
-    const { doctorId, reservationId, rating, comment } =
-      await validateMiddleware(event, addCommentSchema)
 
     const reservation = await Reservation.findOne({
       _id: new mongoose.Types.ObjectId(reservationId),

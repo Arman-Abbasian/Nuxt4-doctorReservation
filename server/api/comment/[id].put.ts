@@ -1,29 +1,27 @@
 import { Comment } from '~~/server/model/Comment'
 import { successResponse, errorResponse } from '~~/server/utils/response'
+import { changeCommentStatusSchema } from '~~/server/validator/commentValidator'
 import { objectIdSchema } from '~~/server/validator/generalValidator'
 
 export default defineEventHandler(async (event) => {
+  const auth = authorizeMiddleware(event, 'admin')
+  if (!auth.ok) return auth.response
+
+  const {
+    params: { id },
+  } = await validateMiddleware(event, objectIdSchema)
+
+  const {
+    body: { status },
+  } = await validateMiddleware(event, changeCommentStatusSchema)
+
   try {
-    authorizeMiddleware(event, 'admin')
-    const { id } = await validateMiddleware(event, objectIdSchema)
-
-    const body = await readBody(event)
-    const { status } = body
-
-    if (!status || !['pending', 'approved', 'rejected'].includes(status)) {
-      return errorResponse(
-        event,
-        400,
-        'وضعیت باید یکی از pending, approved, rejected باشد.',
-      )
-    }
-
     const updatedComment = await Comment.findByIdAndUpdate(
       id,
       { status },
       {
+        new: true,
         lean: true,
-        includeResultMetadata: true,
       },
     )
 
@@ -33,7 +31,7 @@ export default defineEventHandler(async (event) => {
 
     return successResponse(event, 200, 'وضعیت نظر با موفقیت بروزرسانی شد.')
   } catch (err: any) {
-    console.error('Error in admin comments patch handler:', err)
+    console.error('Error in admin comments put handler:', err)
     return errorResponse(
       event,
       err.statusCode || 500,

@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
         otp: 0,
         otpExpireAt: 0,
         refreshToken: 0,
-        isActive: false,
+        isActive: 0,
         'doctorInfo.workTimes': 0,
         'doctorInfo._id': 0,
         __v: 0,
