@@ -60,6 +60,7 @@ const handleOnComplete = (value: string) => {
           useState<AuthUser | null>('auth-user').value = res.data
           if (res.data.role === 'admin') return navigateTo('/admin')
           if (res.data.role === 'doctor') return navigateTo('/doctor')
+          return navigateTo('/user')
         }
         navigateTo('/')
       },

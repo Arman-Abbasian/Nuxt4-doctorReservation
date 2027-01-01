@@ -4,7 +4,7 @@ import type { ApiResponse } from '~~/shared/types/types'
 const ROLE_HOME: Record<AuthUser['role'], string> = {
   admin: '/admin',
   doctor: '/doctor',
-  user: '/',
+  user: '/user',
 }
 
 export default defineNuxtRouteMiddleware(async (to) => {
