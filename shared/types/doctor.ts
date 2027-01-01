@@ -60,3 +60,9 @@ export interface EditDoctorProfileType {
   visitPrice?: number
   specialty?: string
 }
+
+export interface DoctorStatisticsType {
+  daysOnPlatform: number
+  totalReservations: number
+  reservationsByDate: { _id: string; count: number }[]
+}

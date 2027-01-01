@@ -15,3 +15,11 @@ export interface SpecialtyAdminType {
   slug: string
   isActive: boolean
 }
+
+export interface PublicSpecialtyType {
+  _id: string
+  persianName: string
+  englishName: string
+  slug: string
+  icon?: string | null
+}

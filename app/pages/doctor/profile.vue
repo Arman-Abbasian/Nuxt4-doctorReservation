@@ -1,28 +1,43 @@
 <script setup lang="ts">
 import { useDoctorProfileQuery } from '~/composables/api/doctor/queries/useDoctorProfileQuery'
+import { useGlobalSpecialtiesQuery } from '~/composables/api/global/queries/useGlobalSpecialtiesQuery'
 import { toTypedSchema } from '@vee-validate/zod'
 import z from 'zod'
 import { useEditDoctorProfile } from '~/composables/api/doctor/mutations/useEditDoctorProfile'
 import { objectIdRegex } from '../../constants/regex'
 import type { GetDoctorProfileType } from '~~/shared/types/doctor'
+import type { PublicSpecialtyType } from '~~/shared/types/specialty'
+import type { ApiResponse } from '~~/shared/types/types'
 
 //API-SSR
-const { data: initialDoctorProfile, error } = await useFetch<
-  ApiResponse<GetDoctorProfileType>
->('/api/doctor/profile', {
-  key: 'doctor-profile',
-})
+const [{ data: initialDoctorProfile }, { data: initialSpecialties }] =
+  await Promise.all([
+    useFetch<ApiResponse<GetDoctorProfileType>>('/api/doctor/profile', {
+      key: 'doctor-profile',
+    }),
+    useFetch<ApiResponse<PublicSpecialtyType[]>>('/api/global/specialties', {
+      key: 'global-specialties-list',
+    }),
+  ])
 
 //API-CSR
-const {
-  data: doctorProfile,
-  isFetching: doctorProfileLoading,
-  error: doctorProfileError,
-} = useDoctorProfileQuery(initialDoctorProfile.value)
+const { data: doctorProfile } = useDoctorProfileQuery(
+  initialDoctorProfile.value ?? undefined,
+)
+const { data: specialtiesRes } = useGlobalSpecialtiesQuery(
+  initialSpecialties.value,
+)
 
 const EditDoctorProfile = useEditDoctorProfile()
+const saveMessage = ref('')
+const saveError = ref('')
 
-console.log(doctorProfile.value?.data)
+const specialtyOptions = computed(() =>
+  (specialtiesRes.value?.data ?? []).map((item) => ({
+    label: item.persianName,
+    value: item._id,
+  })),
+)
 
 //schema
 const schema = toTypedSchema(
@@ -39,7 +54,7 @@ const schema = toTypedSchema(
       .optional(),
     specialty: z
       .string()
-      .refine((val) => objectIdRegex.test(val), {
+      .refine((val) => val === '' || objectIdRegex.test(val), {
         message: 'تخصص معتبر نمی‌باشد',
       })
       .optional(),
@@ -73,11 +88,18 @@ const { value: specialty, errorMessage: specialtyErrorMessage } =
   useField<string>('specialty')
 
 const onSubmit = handleSubmit(async (values) => {
+  if (EditDoctorProfile.isPending.value) return
+  saveMessage.value = ''
+  saveError.value = ''
+
   try {
-    await EditDoctorProfile.mutateAsync(values)
-    resetForm()
-  } catch (error) {
-    console.log(error)
+    await EditDoctorProfile.mutateAsync({
+      ...values,
+      specialty: values.specialty || undefined,
+    })
+    saveMessage.value = 'پروفایل با موفقیت ذخیره شد.'
+  } catch (error: any) {
+    saveError.value = error?.data?.message || 'خطا در بروزرسانی پروفایل'
   }
 })
 
@@ -90,7 +112,7 @@ watch(
         firstName: data.firstName ?? '',
         lastName: data.lastName ?? '',
         specialty: data.doctorInfo?.specialty?._id ?? '',
-        visitPrice: data.doctorInfo?.visitPrice ?? '',
+        visitPrice: data.doctorInfo?.visitPrice ?? undefined,
         bio: data.doctorInfo?.bio ?? '',
       },
     })
@@ -123,7 +145,9 @@ const lastUpdateShamsi = computed(() => {
 </script>
 
 <template>
-  <form class="flex flex-col gap-4 w-full">
+  <form @submit.prevent="onSubmit" class="flex flex-col gap-4 w-full p-6">
+    <h1 class="text-2xl font-bold mb-2">پروفایل پزشک</h1>
+
     <div class="max-w-md flex flex-col gap-6">
       <TitleText :text="doctorProfile?.data?.mobile" title="شماره موبایل" />
       <TitleText :text="diffDays?.toString()" title="چند روزه ای " />
@@ -144,6 +168,14 @@ const lastUpdateShamsi = computed(() => {
         <Icon name="lucide:letter-text" size="24px" />
       </InputComp>
 
+      <DropDownComp
+        v-model="specialty"
+        label="تخصص"
+        placeholder="انتخاب تخصص"
+        :options="specialtyOptions"
+        :error="specialtyErrorMessage"
+      />
+
       <InputComp
         v-model="visitPrice"
         type="number"
@@ -158,10 +190,13 @@ const lastUpdateShamsi = computed(() => {
         v-model="bio"
         label="بیوگرافی"
         :error="bioErrorMessage"
-        dir="ltr"
+        dir="rtl"
       >
         <Icon name="lucide:letter-text" size="24px" />
       </InputComp>
+
+      <p v-if="saveMessage" class="text-sm text-green-400">{{ saveMessage }}</p>
+      <p v-if="saveError" class="text-sm text-red-400">{{ saveError }}</p>
 
       <ButtonComp
         @click="onSubmit"

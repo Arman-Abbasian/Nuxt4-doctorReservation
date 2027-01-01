@@ -61,7 +61,7 @@ onUnmounted(() => document.removeEventListener('click', closeOnClickOutside))
 
 <template>
   <div ref="dropdownRef" class="flex flex-col gap-1 w-full relative">
-    <label v-if="label" class="text-sm font-medium text-foreground">
+    <label v-if="label" class="text-sm font-medium text-white">
       {{ label }}
     </label>
 
@@ -81,7 +81,7 @@ onUnmounted(() => document.removeEventListener('click', closeOnClickOutside))
     >
       <span
         class="flex-1 text-sm"
-        :class="selectedLabel ? 'text-foreground' : 'text-gray-400'"
+        :class="selectedLabel ? 'text-white' : 'text-gray-400'"
       >
         {{ selectedLabel || placeholder }}
       </span>
@@ -122,18 +122,18 @@ onUnmounted(() => document.removeEventListener('click', closeOnClickOutside))
     >
       <ul
         v-if="isOpen"
-        class="absolute top-full mt-1 w-full bg-white border border-secondary rounded-lg shadow-lg z-50 max-h-60 overflow-auto"
+        class="absolute top-full mt-1 w-full bg-primary text-white border border-secondary rounded-lg shadow-lg z-50 max-h-60 overflow-auto"
         :dir="dir"
       >
-        <li v-if="!options.length" class="px-3 py-2 text-sm text-gray-400">
+        <li v-if="!options.length" class="px-3 py-2 text-sm text-gray-300">
           گزینه‌ای وجود ندارد
         </li>
         <li
           v-for="option in options"
           :key="option.value"
-          class="px-3 py-2 text-sm cursor-pointer hover:bg-secondary/50 transition-colors"
+          class="px-3 py-2 text-sm cursor-pointer hover:bg-primary-dark transition-colors"
           :class="{
-            'bg-secondary/30 font-medium': option.value === modelValue,
+            'bg-primary-dark font-medium': option.value === modelValue,
           }"
           @click="selectOption(option)"
         >
