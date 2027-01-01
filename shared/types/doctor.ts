@@ -66,3 +66,47 @@ export interface DoctorStatisticsType {
   totalReservations: number
   reservationsByDate: { _id: string; count: number }[]
 }
+
+export interface UpdateSchedulePayload {
+  day: WeekDay
+  start: string
+  end: string
+}
+
+export type ReservationStatus =
+  | 'pending'
+  | 'reserved'
+  | 'canceledByDoctor'
+  | 'canceledByUser'
+
+export interface DoctorReservationType {
+  _id: string
+  date: string
+  time: string
+  status: ReservationStatus
+  description?: string
+  userId?: {
+    _id: string
+    firstName: string | null
+    lastName: string | null
+    mobile: string
+  } | null
+}
+
+export interface DoctorCommentType {
+  _id: string
+  rating: number
+  comment?: string
+  status: 'pending' | 'approved' | 'rejected'
+  createdAt: string
+  userId?: {
+    _id: string
+    firstName: string | null
+    lastName: string | null
+  } | null
+  reservationId?: {
+    _id: string
+    date: string
+    time: string
+  } | null
+}
