@@ -25,5 +25,10 @@ export const reservationSchema = z.object({
     }),
     date: z.string().regex(dateRegex, 'فرمت تاریخ باید YYYY-MM-DD باشد'),
     time: z.string().regex(timeRegex, 'فرمت ساعت باید HH:mm باشد'),
+    description: z
+      .string()
+      .trim()
+      .max(500, 'توضیحات نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد')
+      .optional(),
   }),
 })

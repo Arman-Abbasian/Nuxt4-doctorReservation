@@ -49,6 +49,13 @@ const ReservationSchema = new Schema(
 
 ReservationSchema.index({ doctorId: 1, date: 1 })
 ReservationSchema.index({ userId: 1, date: 1 })
+ReservationSchema.index(
+  { doctorId: 1, date: 1, time: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: ['pending', 'reserved'] } },
+  },
+)
 
 export type ReservationDocument = InferSchemaType<typeof ReservationSchema> & {
   _id: mongoose.Types.ObjectId
