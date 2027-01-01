@@ -1,17 +1,13 @@
-import { readBody } from 'h3'
 import { User } from '~~/server/model/User'
 import { successResponse, errorResponse } from '~~/server/utils/response'
-import { WeekDay } from '~~/shared/constant/enum'
-
-type UpdateDayScheduleBody = {
-  day: WeekDay
-  start: string
-  end: string
-}
+import { updateDayScheduleSchema } from '~~/server/validator/doctorValidator'
 
 export default defineEventHandler(async (event) => {
+  const validated = await validateMiddleware(event, updateDayScheduleSchema)
+  if (!validated.ok) return validated.response
+
   try {
-    const { day, start, end } = await readBody<UpdateDayScheduleBody>(event)
+    const { day, start, end } = validated.data.body
     const doctorId = event.context.user?.userId
 
     if (!doctorId) {
