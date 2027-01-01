@@ -4,12 +4,15 @@ import { z } from 'zod'
 import { toTypedSchema } from '@vee-validate/zod'
 import { slugRegex } from '~~/shared/constant/regex'
 import { useAddSpecialty } from '~/composables/api/admin/mutations/useAddSpecialty'
+import { useEditSpecialty } from '~/composables/api/admin/mutations/useEditSpecialty'
 import type { EditType } from './index.vue'
 
 //props
 const props = defineProps<{
   editItem: null | EditType
 }>()
+
+const emit = defineEmits(['done'])
 
 //schema
 const schema = toTypedSchema(
@@ -61,16 +64,35 @@ watch(
 
 //API
 const AddSpecialty = useAddSpecialty()
+const EditSpecialty = useEditSpecialty()
+
+const isSubmitting = computed(
+  () => AddSpecialty.isPending.value || EditSpecialty.isPending.value,
+)
 
 //handlers
 const onSubmit = handleSubmit(async (values) => {
+  if (isSubmitting.value) return
   try {
-    await AddSpecialty.mutateAsync(values)
+    if (props.editItem) {
+      await EditSpecialty.mutateAsync({
+        id: props.editItem._id,
+        ...values,
+      })
+      emit('done')
+    } else {
+      await AddSpecialty.mutateAsync(values)
+    }
     resetForm()
   } catch (error) {
     console.log(error)
   }
 })
+
+const cancelEdit = () => {
+  resetForm()
+  emit('done')
+}
 </script>
 
 <template>
@@ -104,11 +126,21 @@ const onSubmit = handleSubmit(async (values) => {
         <Icon name="lucide:letter-text" size="24px" />
       </InputComp>
 
-      <ButtonComp
-        @click="onSubmit"
-        :loading="AddSpecialty.isPending.value"
-        :disabled="AddSpecialty.isPending.value"
-      />
+      <div class="flex items-center gap-3">
+        <ButtonComp
+          @click="onSubmit"
+          :loading="isSubmitting"
+          :disabled="isSubmitting"
+        />
+        <button
+          v-if="editItem"
+          type="button"
+          class="px-4 py-2 rounded-lg border border-secondary text-sm"
+          @click="cancelEdit"
+        >
+          انصراف
+        </button>
+      </div>
     </div>
   </form>
 </template>

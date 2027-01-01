@@ -15,6 +15,6 @@ const changeEditReactiveHandler = (data: EditType) => {
 }
 </script>
 <template>
-  <AddSpecialty :edit-item="editItem" />
+  <AddSpecialty :edit-item="editItem" @done="editItem = null" />
   <SpecialtiesList @edit="changeEditReactiveHandler" />
 </template>
