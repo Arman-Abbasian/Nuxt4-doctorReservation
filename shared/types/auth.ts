@@ -1,7 +1,7 @@
 import type { Role } from '../constant/enum'
 
 export type SendOtpData = {
-  otp: string
+  otp?: string
   remainingSec: number
 }
 

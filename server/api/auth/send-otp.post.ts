@@ -13,6 +13,10 @@ export default defineEventHandler(async (event) => {
   try {
     let user = await User.findOne({ mobile })
 
+    if (user && !user.isActive) {
+      return errorResponse(event, 403, 'حساب کاربری شما غیرفعال است')
+    }
+
     if (
       user &&
       user.otp &&
@@ -44,10 +48,12 @@ export default defineEventHandler(async (event) => {
     const remainingMs = otpExpireAt.getTime() - Date.now()
     const remainingSec = Math.ceil(remainingMs / 1000)
 
-    return successResponse<SendOtpData>(event, 200, 'کد ارسال شد', {
-      otp,
+    const responseData: SendOtpData = {
       remainingSec,
-    })
+      ...(process.env.NODE_ENV !== 'production' ? { otp } : {}),
+    }
+
+    return successResponse<SendOtpData>(event, 200, 'کد ارسال شد', responseData)
   } catch (err: any) {
     return errorResponse(event, 500, 'خطای سرور', err.message)
   }
