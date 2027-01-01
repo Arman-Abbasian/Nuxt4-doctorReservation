@@ -110,3 +110,52 @@ export interface DoctorCommentType {
     time: string
   } | null
 }
+
+export interface PublicDoctorType {
+  _id: string
+  firstName: string | null
+  lastName: string | null
+  averageRating: number
+  commentsCount: number
+  doctorInfo?: {
+    bio?: string
+    visitPrice?: number
+    specialty?: {
+      _id: string
+      persianName: string
+      englishName: string
+      slug: string
+    } | null
+  }
+}
+
+export interface PublicDoctorCommentType {
+  _id: string
+  rating: number
+  comment?: string
+  createdAt: string
+  userId?: {
+    _id: string
+    firstName: string | null
+    lastName: string | null
+  } | null
+}
+
+export interface PublicDoctorDetailType extends PublicDoctorType {
+  doctorInfo?: PublicDoctorType['doctorInfo'] & {
+    workTimes?: DoctorWorkTime[]
+  }
+  comments: PublicDoctorCommentType[]
+}
+
+export interface TimeSlot {
+  time: string
+  isAvailable: boolean
+}
+
+export interface AvailableTimesType {
+  date: string
+  day: WeekDay
+  slotDuration: number
+  slots: TimeSlot[]
+}
